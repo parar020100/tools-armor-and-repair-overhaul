@@ -28,7 +28,9 @@ public final class ToolsArmorRepairOverhaulPlugin extends JavaPlugin {
 
         var cmd = getCommand("tools_armor_repair_overhaul");
         if (cmd != null) {
-            cmd.setExecutor(new DebugCommand(this));
+            var handler = new DebugCommand(this);
+            cmd.setExecutor(handler);
+            cmd.setTabCompleter(handler);
         }
 
         // Lightweight catch-all: re-stamp carried items every 3s. Already-stamped

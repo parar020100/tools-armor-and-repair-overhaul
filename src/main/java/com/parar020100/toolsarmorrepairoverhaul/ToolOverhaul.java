@@ -86,7 +86,7 @@ final class ToolOverhaul {
             return false; // already current
         }
 
-        applyDurability(meta, tier, stamp != null);
+        applyDurability(meta, mat, tier, stamp != null);
         applyTool(meta, tier, klass, stamp != null);
 
         pdc.set(stampKey, PersistentDataType.INTEGER, config.toolHash());
@@ -94,19 +94,38 @@ final class ToolOverhaul {
         return true;
     }
 
-    private void applyDurability(ItemMeta meta, String tier, boolean wasStamped) {
+    private void applyDurability(ItemMeta meta, Material mat, String tier, boolean wasStamped) {
         if (!(meta instanceof Damageable dmg)) {
             return;
         }
         int dur = config.durability(tier);
-        if (dur > 0) {
-            dmg.setMaxDamage(dur);
-            if (dmg.getDamage() > dur) {
-                dmg.setDamage(dur); // clamp an over-damaged item to the new maximum
+        if (dur <= 0) {
+            if (wasStamped) {
+                dmg.setMaxDamage(null); // config no longer overrides -> revert to vanilla
             }
-        } else if (wasStamped) {
-            dmg.setMaxDamage(null); // config no longer overrides -> revert to vanilla
+            return;
         }
+
+        // Current max the item's wear is measured against: our previously applied max on a
+        // re-stamp, or the vanilla type max on a first stamp.
+        int oldMax = dmg.hasMaxDamage() ? dmg.getMaxDamage() : mat.getMaxDurability();
+        int oldDamage = dmg.getDamage();
+        dmg.setMaxDamage(dur);
+
+        int newDamage;
+        if (oldMax > 0 && dur < oldMax) {
+            // Max durability decreased: scale wear so the durability percentage is kept
+            // (a half-worn tool stays half-worn instead of clamping to fully broken).
+            newDamage = (int) Math.round((double) oldDamage * dur / oldMax);
+            if (oldDamage < oldMax) {
+                newDamage = Math.min(newDamage, dur - 1); // a still-working tool stays working
+            }
+        } else {
+            // Max durability increased (or unchanged): keep the damage value numerically,
+            // so used tools keep their wear and freshly made tools stay full.
+            newDamage = oldDamage;
+        }
+        dmg.setDamage(Math.max(0, Math.min(dur, newDamage)));
     }
 
     private void applyTool(ItemMeta meta, String tier, String klass, boolean wasStamped) {
