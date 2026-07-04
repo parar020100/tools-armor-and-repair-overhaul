@@ -121,9 +121,10 @@ final class ToolOverhaul {
                 newDamage = Math.min(newDamage, dur - 1); // a still-working tool stays working
             }
         } else {
-            // Max durability increased (or unchanged): keep the damage value numerically,
-            // so used tools keep their wear and freshly made tools stay full.
-            newDamage = oldDamage;
+            // Max durability increased (or unchanged): keep the remaining durability
+            // (max - damage) numerically, so a tool never gains free durability.
+            int remaining = oldMax - oldDamage;
+            newDamage = dur - remaining;
         }
         dmg.setDamage(Math.max(0, Math.min(dur, newDamage)));
     }
