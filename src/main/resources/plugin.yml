@@ -1,0 +1,15 @@
+name: BetterMaterialRepair
+version: 1.0.4
+main: com.parar020100.bettermaterialrepair.BetterMaterialRepairPlugin
+api-version: '1.21'
+description: Cheap sustainable material repair + flat-cost renaming in the anvil, without touching enchant costs.
+author: parar
+commands:
+  better_material_repair:
+    description: BetterMaterialRepair debug utilities.
+    usage: /better_material_repair debug_break
+    permission: bettermaterialrepair.debug
+permissions:
+  bettermaterialrepair.debug:
+    description: Allows use of BetterMaterialRepair debug commands.
+    default: op
