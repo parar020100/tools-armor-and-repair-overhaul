@@ -1,0 +1,123 @@
+# ═══════════════════════════════════════════════════════════════════
+#  ToolsArmorRepairOverhaul — config.yml
+# ═══════════════════════════════════════════════════════════════════
+
+# ── Part A. Anvil: material repair & renaming ────────────────────────
+repair:
+  rename-cost: 1               # XP levels to rename any item.  vanilla: 1, default: 1
+
+  # Repair amount: % of the item's MAX durability restored per 1 material unit.
+  # Vanilla anvil restores 25% per unit for every item, so vanilla: 25 everywhere.
+  # Set any entry to -1 to disable custom repair for it (falls back to vanilla).
+  percent:
+    # tools (one value per material, covers sword / pickaxe / axe / shovel / hoe).
+    # vanilla: 25, -1 to disable
+    wooden_tools: 50           # default: 50
+    stone_tools: 50            # default: 50
+    copper_tools: 50           # default: 50
+    gold_tools: 50             # default: 50
+    iron_tools: 50             # default: 50
+    diamond_tools: 75          # default: 75
+    netherite_tools: 75        # default: 75
+
+    # helmets — vanilla: 25, default: 60, -1 to disable
+    leather_helmets: 60
+    copper_helmets: 60
+    gold_helmets: 60
+    iron_helmets: 60
+    diamond_helmets: 60
+    netherite_helmets: 60
+
+    # chestplates — vanilla: 25, default: 40, -1 to disable
+    leather_chestplates: 40
+    copper_chestplates: 40
+    gold_chestplates: 40
+    iron_chestplates: 40
+    diamond_chestplates: 40
+    netherite_chestplates: 40
+
+    # leggings — vanilla: 25, default: 40, -1 to disable
+    leather_leggings: 40
+    copper_leggings: 40
+    gold_leggings: 40
+    iron_leggings: 40
+    diamond_leggings: 40
+    netherite_leggings: 40
+
+    # boots — vanilla: 25, default: 60, -1 to disable
+    leather_boots: 60
+    copper_boots: 60
+    gold_boots: 60
+    iron_boots: 60
+    diamond_boots: 60
+    netherite_boots: 60
+
+    # special (single items):
+    elytra: 50                 # per phantom membrane.  vanilla: 25, default: 50, -1 to disable
+    shield: 25                 # per plank.             vanilla: 25, default: 25, -1 to disable
+    mace: 40                   # per breeze rod.        vanilla: 25, default: 40, -1 to disable
+    turtle_helmet: 60          # per turtle scute.      vanilla: 25, default: 60, -1 to disable
+
+# ── Part B. Tool Overhaul: durability, mining speed, mining rules ────
+tools:
+  # The component set version is derived AUTOMATICALLY from a hash of the values
+  # below (durability + mining-speed + mining-rules). Any change re-stamps every
+  # item once on its own — no manual version number needed.
+  # durability and mining-speed are configured independently per material.
+
+  # Max durability (max_damage).  -1 to disable (keep vanilla).
+  durability:
+    wood: 24                   # vanilla: 59, default: 24
+    stone: 64                  # vanilla: 131, default: 64
+    copper: -1                 # vanilla: 190, default: -1
+    gold: -1                   # vanilla: 32, default: 32
+    iron: -1                   # vanilla: 250, default: -1
+    diamond: -1                # vanilla: 1561, default: -1
+    netherite: -1              # vanilla: 2031, default: -1
+
+  # Mining speed multiplier on the tool's profile blocks.  -1 to disable (keep vanilla).
+  mining-speed:
+    wood: -1                   # vanilla: 2.0, default: -1
+    stone: 3.0                 # vanilla: 4.0, default: 3.0
+    copper: -1                 # vanilla: 5.0, default: -1
+    gold: 18.0                 # vanilla: 12.0, default: 18.0
+    iron: -1                   # vanilla: 6.0, default: -1
+    diamond: -1                # vanilla: 8.0, default: -1
+    netherite: -1              # vanilla: 9.0, default: -1
+
+  # Spears (*_spear) take their durability from durability.<material> above;
+  # they get no tool rules (a spear is not a mining tool).
+
+  # Mining rules: a list of any number of entries. Each entry declares the tool
+  # tiers it affects, the blocks it covers, the mining speed on them, and whether
+  # drops are removed. Add, remove or edit entries freely.
+  mining-rules:
+    - id: harder-deepslate       # free-text label for your reference
+      tiers: [wood, stone]       # tool tiers this rule affects
+      mining-speed: 0.8          # speed multiplier on these blocks (lower = slower).  -1 to keep tier speed
+      disable-drops: true        # true = these blocks drop nothing.  vanilla: false
+      blocks:
+        - minecraft:deepslate
+        - minecraft:deepslate_coal_ore
+        - minecraft:deepslate_copper_ore
+        - minecraft:deepslate_iron_ore
+        - minecraft:deepslate_gold_ore
+        - minecraft:deepslate_redstone_ore
+        - minecraft:deepslate_emerald_ore
+        - minecraft:deepslate_lapis_ore
+        - minecraft:deepslate_diamond_ore
+    - id: iron-ore
+      tiers: [wood, stone]       # wood/stone tools cannot get iron ore drops
+      mining-speed: -1           # -1 = normal speed (drops only, no slowdown)
+      disable-drops: true        # true = no drop.  vanilla: false
+      blocks:
+        - minecraft:iron_ore
+
+    # ── Sample rule (copy, uncomment and edit to add your own): ──
+    # - id: my-rule                 # any label; only for your reference
+    #   tiers: [wood, stone]        # affected tiers: wood, stone, copper, gold, iron, diamond, netherite
+    #   mining-speed: 0.5           # speed multiplier on the blocks below; -1 keeps the tool's normal speed
+    #   disable-drops: true         # true = these tiers get no drop from the blocks; false = normal drops
+    #   blocks:                     # vanilla block ids this rule applies to
+    #     - minecraft:obsidian
+    #     - minecraft:ancient_debris

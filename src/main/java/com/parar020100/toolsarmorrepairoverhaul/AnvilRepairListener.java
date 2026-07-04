@@ -1,4 +1,4 @@
-package com.parar020100.bettermaterialrepair;
+package com.parar020100.toolsarmorrepairoverhaul;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -19,7 +19,6 @@ import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.Repairable;
 import org.bukkit.inventory.view.AnvilView;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -27,7 +26,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
- * Material repair and renaming in the anvil, per pl_BetterMaterialRepair/CONCEPT.md:
+ * Material repair and renaming in the anvil, per README.md:
  * <ul>
  *   <li>Material repair costs a flat (1 + enchant count) XP levels;</li>
  *   <li>renaming any item costs a flat 1 level;</li>
@@ -42,10 +41,10 @@ import java.util.function.Predicate;
  */
 public final class AnvilRepairListener implements Listener {
 
-    private final JavaPlugin plugin;
+    private final ToolsArmorRepairOverhaulPlugin plugin;
     private final Map<UUID, RepairPlan> plans = new HashMap<>();
 
-    public AnvilRepairListener(JavaPlugin plugin) {
+    public AnvilRepairListener(ToolsArmorRepairOverhaulPlugin plugin) {
         this.plugin = plugin;
     }
 
@@ -238,7 +237,7 @@ public final class AnvilRepairListener implements Listener {
             rep.setRepairCost(frozenRepairCost);
         }
         result.setItemMeta(rMeta);
-        return new RepairPlan(result, 1, 0, true);
+        return new RepairPlan(result, plugin.config().renameCost(), 0, true);
     }
 
     // ---- classification ---------------------------------------------------
@@ -246,26 +245,65 @@ public final class AnvilRepairListener implements Listener {
     private RepairSpec spec(ItemStack left) {
         Material t = left.getType();
         if (t == Material.ELYTRA) {
-            return new RepairSpec(0.50, m -> m == Material.PHANTOM_MEMBRANE);
+            return fromConfig("elytra", m -> m == Material.PHANTOM_MEMBRANE);
         }
         if (t == Material.SHIELD) {
-            return new RepairSpec(0.25, Tag.PLANKS::isTagged);
+            return fromConfig("shield", Tag.PLANKS::isTagged);
         }
         if (t == Material.MACE) {
-            return new RepairSpec(0.40, m -> m == Material.BREEZE_ROD);
+            return fromConfig("mace", m -> m == Material.BREEZE_ROD);
         }
         if (t == Material.TURTLE_HELMET) {
-            return new RepairSpec(0.60, m -> m == Material.TURTLE_SCUTE);
+            return fromConfig("turtle_helmet", m -> m == Material.TURTLE_SCUTE);
         }
         String n = t.name();
         if (isTool(n)) {
-            double f = (n.startsWith("DIAMOND_") || n.startsWith("NETHERITE_")) ? 0.75 : 0.50;
-            return new RepairSpec(f, m -> toolMaterialMatches(n, m));
+            String tier = toolTierKey(n);
+            return tier == null ? null : fromConfig(tier + "_tools", m -> toolMaterialMatches(n, m));
         }
         if (isArmor(n)) {
-            double f = (n.endsWith("_HELMET") || n.endsWith("_BOOTS")) ? 0.60 : 0.40;
-            return new RepairSpec(f, m -> armorMaterialMatches(n, m));
+            String material = armorMaterialKey(n);
+            String piece = armorPieceKey(n);
+            if (material == null || piece == null) {
+                return null;
+            }
+            return fromConfig(material + "_" + piece, m -> armorMaterialMatches(n, m));
         }
+        return null;
+    }
+
+    /** Build a spec from a {@code repair.percent} key, or null if the entry is missing/disabled (-1). */
+    private RepairSpec fromConfig(String key, Predicate<Material> matcher) {
+        int percent = plugin.config().repairPercent(key);
+        return percent < 0 ? null : new RepairSpec(percent / 100.0, matcher);
+    }
+
+    private static String toolTierKey(String n) {
+        if (n.startsWith("WOODEN_")) return "wooden";
+        if (n.startsWith("STONE_")) return "stone";
+        if (n.startsWith("COPPER_")) return "copper";
+        if (n.startsWith("GOLDEN_")) return "gold";
+        if (n.startsWith("IRON_")) return "iron";
+        if (n.startsWith("DIAMOND_")) return "diamond";
+        if (n.startsWith("NETHERITE_")) return "netherite";
+        return null;
+    }
+
+    private static String armorMaterialKey(String n) {
+        if (n.startsWith("LEATHER_")) return "leather";
+        if (n.startsWith("COPPER_")) return "copper";
+        if (n.startsWith("GOLDEN_")) return "gold";
+        if (n.startsWith("IRON_")) return "iron";
+        if (n.startsWith("DIAMOND_")) return "diamond";
+        if (n.startsWith("NETHERITE_")) return "netherite";
+        return null; // chainmail and others have no repair material
+    }
+
+    private static String armorPieceKey(String n) {
+        if (n.endsWith("_HELMET")) return "helmets";
+        if (n.endsWith("_CHESTPLATE")) return "chestplates";
+        if (n.endsWith("_LEGGINGS")) return "leggings";
+        if (n.endsWith("_BOOTS")) return "boots";
         return null;
     }
 

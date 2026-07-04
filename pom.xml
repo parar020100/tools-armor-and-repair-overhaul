@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.parar020100</groupId>
-    <artifactId>bettermaterialrepair</artifactId>
-    <version>1.0.4</version>
+    <artifactId>toolsarmorrepairoverhaul</artifactId>
+    <version>1.0.5</version>
     <packaging>jar</packaging>
 
-    <name>BetterMaterialRepair</name>
-    <description>Sustainable, cheap material repair and renaming in the anvil, without touching enchant costs.</description>
+    <name>ToolsArmorRepairOverhaul</name>
+    <description>Config-driven material repair, flat-cost renaming, and vanilla tool overhaul (durability, mining speed, mining rules).</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
