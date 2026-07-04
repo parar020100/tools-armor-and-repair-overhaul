@@ -22,6 +22,23 @@ Implementation details live in [CONCEPT.md](CONCEPT.md).
    are applied to items through their components — event-driven and idempotent, so
    there is no per-tick work and no datapack is required.
 
+**Defaults out of the box** (all tunable, this is just the shipped balance):
+
+- **More generous repair** — one material unit restores much more than vanilla's
+  25%: 50–75% for tools, 40–60% for armor, and renaming costs a flat **1 level**.
+- **Wooden & stone tools are more fragile** — durability lowered to 24 and 64
+  (from 59 / 131).
+- **Stone mines slower, gold mines much faster** — stone tool speed 4.0 → 3.0,
+  golden tool speed 12.0 → 18.0.
+- **Deepslate is tougher for weak tools** — wooden & stone tools mine deepslate
+  and its ores slowly **and drop nothing**.
+- **No cheating iron with stone** — wooden & stone tools get **no iron-ore
+  drops** (they can still break the block, just without a drop).
+
+These nerfs to wood/stone are meant to give **copper a real place** — it keeps full
+durability and mines iron ore and deepslate normally, becoming the natural step
+between stone and iron instead of being skipped.
+
 **Configuration** — everything is set in `config.yml`: repair percentages, rename
 cost, per-tier durability and mining speed, and an arbitrary list of mining rules.
 Apply changes live with `/tools_armor_repair_overhaul reload`.
@@ -47,11 +64,29 @@ Apply changes live with `/tools_armor_repair_overhaul reload`.
    стоимости зачарований. Насколько чинит одна единица материала — настраивается
    отдельно по предмету и материалу.
 
-2. **Оверхол инструментов.** Переопределяет **прочность**, **скорость копания** и
+2. **Ребаланс инструментов.** Переопределяет **прочность**, **скорость копания** и
    **правила добычи** ванильных инструментов (например, делает блок медленным для
    копания и без дропа для инструментов ниже нужного тира). Всё это настраивается,
    ничего не зашито в код. Значения применяются к предметам через их компоненты —
    событийно и идемпотентно, поэтому нет потиковой нагрузки и не нужен датапак.
+
+**Что включено по умолчанию** (всё настраивается, это лишь стартовый баланс):
+
+- **Более щедрая починка** — одна единица материала восстанавливает намного больше
+  ванильных 25%: 50–75% для инструментов, 40–60% для брони, а переименование стоит
+  фиксированный **1 уровень**.
+- **Деревянные и каменные инструменты более хрупкие** — прочность снижена до 24 и
+  64 (было 59 / 131).
+- **Камень копает медленнее, золото — намного быстрее** — скорость каменного
+  инструмента 4.0 → 3.0, золотого 12.0 → 18.0.
+- **Deepslate прочнее для слабых инструментов** — деревянные и каменные
+  инструменты копают deepslate и его руды медленно **и без дропа**.
+- **Железо не добыть камнем** — с деревянных и каменных инструментов **не падает
+  железная руда** (сам блок сломать можно, но без дропа).
+
+Эти ослабления дерева/камня нужны, чтобы дать **меди реальное место** — у неё полная
+прочность, она нормально копает железную руду и deepslate и становится естественным
+шагом между камнем и железом, а не пропускается.
 
 **Настройка** — всё задаётся в `config.yml`: проценты починки, цена переименования,
 прочность и скорость копания по тирам, а также список правил добычи произвольной
